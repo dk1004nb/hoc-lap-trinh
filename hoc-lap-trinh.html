@@ -372,10 +372,15 @@ try{py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()")}catch(_){
 if(r.ok&&m.tests!=null){ns.set("OUTPUT",buf);ns.set("USER_CODE",m.code);try{await py.runPythonAsync(m.tests,{globals:ns});r.pass=true}catch(x){r.pass=false;r.terr=String(x&&x.message||x)}}
 ns.destroy();postMessage(r)}`;
 const Py = {
-  w: null, ready: null, ver: "", jobs: new Map(), seq: 0, onStage: null,
+  w: null, ready: null, ver: "", jobs: new Map(), seq: 0, onStage: null, mode: "worker", main: null, buf: "", cur: 0,
   boot() {
     if (this.ready) return this.ready;
-    this.ready = new Promise((res, rej) => {
+    this.ready = this.mode === "main" ? this.bootMain() : this.bootWorker().catch(() => { this.dropWorker(); this.mode = "main"; return this.bootMain(); });
+    this.ready.catch(() => { this.ready = null; });
+    return this.ready;
+  },
+  bootWorker() {
+    return new Promise((res, rej) => {
       let w;
       try { w = new Worker(URL.createObjectURL(new Blob([WSRC], { type: "text/javascript" }))); } catch (e) { rej(e); return; }
       this.w = w;
@@ -389,23 +394,60 @@ const Py = {
       };
       w.onerror = e => { e.preventDefault && e.preventDefault(); rej(new Error(e.message || "worker")); };
     });
-    this.ready.catch(() => this.kill());
-    return this.ready;
   },
+  /* Fallback when a Web Worker cannot load Python (some browsers on file:// pages): run on the page itself. */
+  async bootMain() {
+    let err;
+    for (const b of BASES) {
+      try {
+        this.onStage && this.onStage("Đang tải Python về trình duyệt (khoảng 10 MB, chỉ lần đầu)…");
+        await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = b + "pyodide.js"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error("script")); }; document.head.append(sc); });
+        this.onStage && this.onStage("Đang khởi động Python…");
+        const py = await window.loadPyodide({ indexURL: b });
+        const d1 = new TextDecoder(), d2 = new TextDecoder();
+        const sink = (dec, isErr) => x => { const t = dec.decode(x, { stream: true }); this.buf += t; const j = this.jobs.get(this.cur); j && j.onOut && j.onOut(t, isErr); return x.length; };
+        py.setStdout({ write: sink(d1, false) }); py.setStderr({ write: sink(d2, true) });
+        py.runPython(PRE);
+        this.main = py; this.ver = py.runPython("import sys; sys.version.split()[0]");
+        return;
+      } catch (e) { err = e; }
+    }
+    throw err || new Error("load");
+  },
+  async execMain(m) {
+    const py = this.main; this.cur = m.id; this.buf = "";
+    py.globals.set("_hl_tmp", py.toPy(m.inputs)); py.runPython("builtins._INPUTS = list(_hl_tmp); del _hl_tmp");
+    const ns = py.globals.get("dict")(); ns.set("__name__", "__main__");
+    const r = { t: "done", id: m.id, ok: true };
+    if (m.pre) { try { await py.runPythonAsync(m.pre, { globals: ns }); py.runPython("import sys; sys.stdout.flush()"); } catch {} this.buf = ""; }
+    try { await py.loadPackagesFromImports(m.code); } catch {}
+    try { await py.runPythonAsync(m.code, { globals: ns }); } catch (x) { r.ok = false; r.err = String(x && x.message || x); }
+    try { py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()"); } catch {}
+    if (r.ok && m.tests != null) {
+      ns.set("OUTPUT", this.buf); ns.set("USER_CODE", m.code);
+      try { await py.runPythonAsync(m.tests, { globals: ns }); r.pass = true; } catch (x) { r.pass = false; r.terr = String(x && x.message || x); }
+    }
+    ns.destroy();
+    return r;
+  },
+  dropWorker() { try { this.w && this.w.terminate(); } catch {} this.w = null; },
   kill() {
-    try { this.w && this.w.terminate(); } catch {}
-    this.w = null; this.ready = null;
-    for (const j of this.jobs.values()) { clearTimeout(j.timer); j.res({ ok: false, killed: true }); }
+    this.dropWorker(); this.ready = null;
+    for (const j of this.jobs.values()) { clearTimeout(j.timer); j.res && j.res({ ok: false, killed: true }); }
     this.jobs.clear();
   },
   async run(code, o = {}) {
     await this.boot();
-    const id = ++this.seq;
+    const id = ++this.seq, msg = { id, code, pre: o.pre || "", tests: o.tests ?? null, inputs: o.inputs || [] };
+    if (this.mode === "main") {
+      this.jobs.set(id, { onOut: o.onOut });
+      try { return await this.execMain(msg); } finally { this.jobs.delete(id); }
+    }
     return new Promise(res => {
       const j = { res, onOut: o.onOut };
       j.timer = setTimeout(() => { this.jobs.delete(id); this.kill(); res({ ok: false, timeout: true }); }, o.limit || 10000);
       this.jobs.set(id, j);
-      this.w.postMessage({ id, code, pre: o.pre || "", tests: o.tests ?? null, inputs: o.inputs || [] });
+      this.w.postMessage(msg);
     });
   },
 };
