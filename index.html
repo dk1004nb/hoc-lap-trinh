@@ -171,6 +171,7 @@ const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.get
 const today = () => ymd(new Date());
 const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d + n)); };
 const vnDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : esc(s); };
+const embedded = id => { const el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch { return null; } };
 const store = {
   get(k, f) { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch { return f; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -637,8 +638,9 @@ const starsHTML = k => `<span class="stars" role="img" aria-label="${k}/3 sao">$
 const LOCK = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>`;
 async function loadGame() {
   if (GAME) return GAME;
-  const r = await fetch("game.json"); if (!r.ok) throw new Error(r.status);
-  GAME = await r.json(); return GAME;
+  GAME = embedded("data-game");
+  if (!GAME) { const r = await fetch("game.json"); if (!r.ok) throw new Error(r.status); GAME = await r.json(); }
+  return GAME;
 }
 function gameTotals() {
   const ls = GAME ? GAME.levels : [];
@@ -833,8 +835,8 @@ let STATIC_UPD = false;
 async function loadStaticUpd() {
   STATIC_UPD = true;
   try {
-    const r = await fetch("updates.json"); if (!r.ok) throw new Error(r.status);
-    const u = await r.json();
+    let u = embedded("data-updates");
+    if (!u) { const r = await fetch("updates.json"); if (!r.ok) throw new Error(r.status); u = await r.json(); }
     if (u && typeof u === "object") { UPD = u; updState = "ok"; rebuild(); paintProgress(); paintSide(); if (view === "home" || view === "upd") route(); return; }
   } catch {}
   updState = "none"; if (view === "upd") viewUpd();
@@ -869,10 +871,10 @@ async function initCloud() {
 /* ---------- Start ---------- */
 (async () => {
   try {
-    const r = await fetch("lessons.json"); if (!r.ok) throw new Error(r.status);
-    DATA = await r.json();
+    DATA = embedded("data-lessons");
+    if (!DATA) { const r = await fetch("lessons.json"); if (!r.ok) throw new Error(r.status); DATA = await r.json(); }
   } catch (e) {
-    $("#view").innerHTML = `<div class="col hero"><h1>Lập trình từ nền móng</h1><p>Chưa tải được giáo trình. Hãy kiểm tra kết nối mạng rồi tải lại trang.</p></div>`;
+    $("#view").innerHTML = `<div class="col hero"><h1>Lập trình từ nền móng</h1><p>Chưa tải được giáo trình. Nếu bạn mở file index.html trực tiếp trên máy, hãy mở file hoc-lap-trinh.html thay thế, hoặc chạy máy chủ: python -m http.server 8000 rồi vào http://localhost:8000.</p></div>`;
     return;
   }
   rebuild(); route(); initCloud();

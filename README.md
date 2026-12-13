@@ -19,7 +19,9 @@ Python chạy ngay trong trình duyệt nhờ [Pyodide](https://pyodide.org), kh
 
 ## Chạy trên máy (local)
 
-Cần Python 3 và một trình duyệt.
+**Cách nhanh nhất, không cần cài gì:** tải file [`hoc-lap-trinh.html`](hoc-lap-trinh.html) về máy rồi mở bằng Chrome hoặc Edge (nhấp đúp). File này đã chứa sẵn toàn bộ bài học và các ải.
+
+**Chạy cả kho bằng máy chủ tĩnh** (cần Git và Python 3):
 
 ```bash
 git clone https://github.com/dk1004nb/hoc-lap-trinh.git
@@ -29,15 +31,16 @@ python -m http.server 8000
 
 Sau đó mở http://localhost:8000 trên trình duyệt. Dừng máy chủ bằng `Ctrl + C`.
 
-- Phải mở qua `http://localhost`, không mở trực tiếp file `index.html` (đường dẫn `file://`), vì trình duyệt sẽ chặn việc tải `lessons.json` và `game.json`.
+- Với cách này phải mở qua `http://localhost`: mở trực tiếp `index.html` (đường dẫn `file://`) thì trình duyệt chặn việc tải `lessons.json` và `game.json`. Muốn nhấp đúp để mở thì dùng `hoc-lap-trinh.html`.
 - Trên Windows, nếu lệnh `python` không chạy được, thử `py -m http.server 8000`.
-- Lần đầu bấm **Chạy** cần có mạng để tải Python (khoảng 10 MB) từ cdn.jsdelivr.net. Trình duyệt sẽ giữ lại bản đã tải cho những lần sau.
+- Với cả hai cách, lần đầu bấm **Chạy** cần có mạng để tải Python (khoảng 10 MB) từ cdn.jsdelivr.net. Trình duyệt sẽ giữ lại bản đã tải cho những lần sau.
 
 ## Cấu trúc
 
 | File | Nội dung |
 |---|---|
 | `index.html` | Toàn bộ giao diện và logic (HTML, CSS, JavaScript trong một file) |
+| `hoc-lap-trinh.html` | Bản một file để mở trực tiếp trên máy: `index.html` có gói sẵn dữ liệu của ba file JSON |
 | `lessons.json` | 25 bài học |
 | `game.json` | 37 ải của chế độ Vượt ải |
 | `updates.json` | Bản tin cập nhật kiến thức, chụp lại lúc xuất bản |
