@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học lập trình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, encouraging study companion; plain Vietnamese, no fluff
+   IDEA: a study workbook with a highlighter: each lesson is a page, the key idea gets the yellow marker
+   PICTURE: the route, a line of stations through three levels that fills as you learn; in a lesson, the live code editor
+   COLOUR+TYPE: white / ink #101418 / slate, highlighter #ffd84a only on the key idea and the next step; night #101418. Manrope + JetBrains Mono
+   LAYOUT: app shell; route sidebar at 900px+, bottom tabs on phones; reading column 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#56606b,#9aa6b2);--line:light-dark(#e1e5e9,#29323c);--soft:light-dark(#f3f5f7,#182029);--code:light-dark(#f7f8fa,#0c1015);--hl:#ffd84a;--ok:light-dark(#0f7a45,#5fd39b);--bad:light-dark(#c0302a,#ff9189)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance}h1{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.02em}h2{font-size:22px;font-weight:800;margin:36px 0 14px}h3{font-size:17px;font-weight:700}
+a{color:inherit}p{margin:0 0 16px}code,pre,textarea.code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:.05em .35em;font-size:.87em;overflow-wrap:anywhere}
+mark{background:linear-gradient(transparent 10%,var(--hl) 10% 90%,transparent 90%);color:#101418;padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+button,.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-p{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+.mut{color:var(--mut)}.small{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;height:60px;display:flex;align-items:center;gap:18px;padding:0 max(3vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--hl);display:grid;place-items:center;flex:none}
+.prog{flex:1;max-width:240px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}.bar i{display:block;height:100%;background:var(--ink);transition:width .5s}
+.navd{display:none;margin-left:auto;gap:4px}.navd a{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px;color:var(--mut)}.navd a.on{color:var(--ink);background:var(--soft)}
+.shell{display:grid;grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+main{padding:28px max(4vw,16px) 140px}.col{max-width:760px;margin:0 auto}.wide{max-width:1040px;margin:0 auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:13px;white-space:nowrap;font-weight:700;color:var(--mut)}.tabs a.on{color:var(--ink)}.tabs a.on svg{background:var(--hl);color:#101418;border-radius:8px}
+.tabs svg{width:34px;height:24px;padding:2px 6px}
+body.typing .tabs{display:none}
+@media(min-width:900px){.navd{display:flex}.tabs{display:none}.shell{grid-template-columns:300px minmax(0,1fr)}.side{display:block;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;border-right:1px solid var(--line);padding:18px 12px 40px}main{padding-bottom:80px}}
+</style>
+<header class="top">
+  <a class="brand" href="#lo-trinh"><span class="logo"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#101418" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l5 5-5 5M10 14h5"/></svg></span>Học lập trình</a>
+  <div class="prog" title="Tiến độ"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt">0/25</span></div>
+  <nav class="navd" id="navd"><a href="#lo-trinh" data-v="home">Lộ trình</a><a href="#vuot-ai" data-v="game">Vượt ải</a><a href="#on-tap" data-v="review">Ôn tập</a><a href="#san-choi" data-v="play">Sân chơi</a><a href="#cap-nhat" data-v="upd">Cập nhật</a></nav>
+</header>
+
+<style>
+.hero{display:grid;gap:12px;margin-bottom:22px}.hero p{color:var(--mut);margin:0;max-width:62ch}
+.next{background:var(--hl);color:#101418;border-radius:18px;padding:22px;display:grid;gap:8px;margin:0 0 18px}
+.next .k{font-size:14px;font-weight:700}.next h3{font-size:22px;font-weight:800}.next p{margin:0}.next .btn{background:#101418;color:#fff;border-color:#101418;justify-self:start;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}.st{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.st b{display:block;font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.1}.st span{font-size:13px;color:var(--mut)}
+.lvl{margin:30px 0 6px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.lvl h2{margin:0}.lvl .mut{font-size:14px;white-space:nowrap}
+.lvd{color:var(--mut);font-size:15px;margin:0 0 8px}
+.route{list-style:none;margin:0;padding:0;position:relative}.route::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.route a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 8px;min-height:54px;border-radius:12px;text-decoration:none}
+.route a:hover{background:var(--soft)}.route a.here{background:var(--soft)}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut);background:var(--bg);justify-self:center;position:relative;z-index:1}
+.done .dot{background:var(--ink);border-color:var(--ink)}.cur .dot{background:var(--hl);border-color:#101418;box-shadow:0 0 0 4px rgba(255,216,74,.35)}
+.route .t{font-weight:700;line-height:1.3}.route .s{font-size:13px;color:var(--mut)}.route .r{font-size:13px;color:var(--mut);white-space:nowrap}
+.side .route a{min-height:44px;padding:6px 8px}.side .route .t{font-size:14px}.side .lvl{margin:18px 8px 4px}.side .lvl h2{font-size:15px}
+.teaser{display:block;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;margin-top:28px}
+</style>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Lộ trình"></aside>
+  <main id="view">
+    <div class="wide hero"><h1>Lập trình từ nền móng</h1><p>Đang tải giáo trình…</p></div>
+  </main>
+</div>
+
+<style>
+.crumb{font-size:14px;color:var(--mut);margin-bottom:10px}.crumb a{text-decoration:none;font-weight:700}
+.idea{font-size:clamp(18px,2.6vw,21px);font-weight:700;line-height:1.5;margin:18px 0 28px}
+.note{border-left:4px solid var(--hl);background:var(--soft);padding:14px 16px;border-radius:0 12px 12px 0;margin:0 0 18px}
+.lst{padding-left:1.25em;margin:0 0 18px}.lst li{margin:6px 0}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px}.box h3{margin-bottom:10px}
+.rem{background:var(--soft);border:0}.rem ol{margin:0;padding-left:1.3em}.rem li{margin:6px 0;font-weight:600}
+.ed{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 20px;background:var(--code)}
+.ed-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.ed-h .lab{font-size:13px;color:var(--mut);margin-right:auto;padding-left:6px;font-weight:700}
+.ed-h button{min-height:40px;padding:0 12px;font-size:14px}
+textarea.code{display:block;width:100%;border:0;margin:0;background:transparent;color:var(--ink);font-size:14.5px;line-height:1.55;padding:14px 16px;resize:none;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4}
+textarea.code:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+@media (pointer:coarse){textarea.code{font-size:16px}}
+.inp{border-top:1px solid var(--line);background:var(--bg);padding:6px 12px}.inp summary{font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;min-height:36px;display:flex;align-items:center}
+.inp textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--code);padding:8px;margin:4px 0 6px}
+.out{margin:0;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg);font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto}
+.out .e{color:var(--bad)}.out .st{color:var(--mut);font-family:Manrope,sans-serif}
+.res{font-family:Manrope,sans-serif;white-space:normal;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.res b{display:block}.res.bad{border-color:var(--bad)}.res.bad b{color:var(--bad)}.res.good{border-color:var(--ok)}.res.good b{color:var(--ok)}
+.res details{margin-top:6px;font-size:13px}.res pre{margin:6px 0 0;white-space:pre-wrap;font-size:12.5px;color:var(--mut)}
+.res button{min-height:36px;margin-top:8px;font-size:13px}
+pre.sh{margin:0;padding:14px 16px;font-size:14px;line-height:1.55;overflow-x:auto;background:var(--code)}
+.qz{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}.qz p{font-weight:700;margin-bottom:10px}
+.qz .opts{display:grid;gap:8px}.qz .opts button{justify-content:flex-start;text-align:left;font-weight:600;padding:10px 14px;height:auto}
+.qz .opts .right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.qz .opts .wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.why{margin:10px 0 0;font-size:15px}.why b{margin-right:4px}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}.pill.ok{color:var(--ok);border-color:var(--ok)}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:40px 0 14px}.sec h2{margin:0}
+.lab-l{list-style:none;padding:0;margin:0}.lab-l label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}.lab-l input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#101418}
+.tutor{border:1px dashed var(--mut);border-radius:16px;padding:18px;margin:40px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{font-size:14px;min-height:40px}
+.ask{display:flex;gap:8px;margin-top:6px}.ask input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.ans{margin-top:14px;font-size:15.5px}.ans:empty{display:none}.ans pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:13.5px}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:40px}.pager a{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none}.pager a span{display:block;font-size:13px;color:var(--mut)}.pager a b{display:block;line-height:1.3}.pager .nx{text-align:right;grid-column:2}
+.donebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:30px;padding:16px;border-radius:14px;background:var(--soft)}
+</style>
+
+<style>
+.card{min-height:280px;border-radius:20px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:28px 22px;margin:16px 0;background:var(--bg)}
+.card .f{font-size:clamp(20px,3.4vw,26px);font-weight:800;line-height:1.3}.card .b{font-size:18px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.card .from{font-size:13px;color:var(--mut);margin-bottom:10px}
+.boxes{display:flex;gap:4px;justify-content:center;margin-top:16px}.boxes i{width:22px;height:6px;border-radius:3px;background:var(--line)}.boxes i.on{background:var(--ink)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
+.items{list-style:none;padding:0;margin:0}.items li{padding:16px 0;border-bottom:1px solid var(--line)}.items .d{font-size:13px;color:var(--mut)}.items h3{margin:4px 0 6px}
+.kb{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--soft);border-top:1px solid var(--line)}
+.kb.on{display:flex}.kb button{flex:none;min-width:46px;min-height:42px;padding:0 10px;font-family:"JetBrains Mono",monospace;font-size:16px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stats .st{padding:10px}}
+</style>
+<style>
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
+.node{display:grid;gap:4px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:14px;text-decoration:none;min-height:120px;background:var(--bg)}
+a.node:hover{border-color:var(--ink)}.node .nt{font-weight:700;line-height:1.25}.node .ns{font-size:13px;color:var(--mut);line-height:1.3}
+.node .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;border:2px solid var(--ink);margin-bottom:4px}
+.node.won .num{background:var(--ink);color:var(--bg)}.node.cur{border-color:#101418;box-shadow:0 0 0 3px rgba(255,216,74,.6)}.node.cur .num{background:var(--hl);border-color:#101418;color:#101418}
+.node.lock{opacity:.6}.node.lock .num{border:2px dashed var(--mut);color:var(--mut)}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}.star{width:16px;height:16px;fill:var(--line)}.star.on{fill:#e3a400}
+.stmt{display:inline-block;font-size:14px;font-weight:700;border-radius:99px;padding:4px 12px;background:var(--soft);border:1px solid var(--line)}
+.learn summary{cursor:pointer;list-style-position:outside}.learn summary h3{display:inline}.ex{margin-top:12px;border-radius:10px;border:1px solid var(--line)}
+.given{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px}.given>span{display:block;font-size:13px;font-weight:700;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+.given pre{margin:0;padding:12px;font-size:14px;overflow-x:auto;background:var(--code)}.given table{font-size:14px}.given td,.given th{white-space:nowrap}
+.term{background:#101418;color:#e9edf1;border-radius:14px;overflow:hidden;border:1px solid #2c3640;margin:18px 0 12px}
+.term-h{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;font-size:13px;font-weight:700;color:#9aa6b2;border-bottom:1px solid #2c3640}
+.term-b{position:relative}.term-b::before{content:attr(data-ps);position:absolute;left:14px;top:14px;color:#ffd84a;font:600 14.5px/1.55 "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.term textarea.code{color:#e9edf1;caret-color:#ffd84a;padding-left:58px;min-height:52px}.term textarea.code::placeholder{color:#6f7a85}.term textarea.code:focus{box-shadow:inset 0 0 0 2px #ffd84a}
+@media (pointer:coarse){.term-b::before{font-size:16px}}
+.gcon{margin:0;padding:12px 14px;border-top:1px solid #2c3640;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;color:#d6dde3}.gcon .st{color:#9aa6b2;font-family:Manrope,sans-serif}
+.hints{margin:14px 0;padding-left:1.4em}.hints li{margin:8px 0;padding-left:4px}
+.win{background:var(--hl);color:#101418;border-radius:18px;padding:22px;margin:16px 0;display:grid;gap:10px;animation:pop .35s ease-out}.win .k{font-size:22px;font-weight:800}.win p{margin:0}
+.win .star{width:34px;height:34px;fill:rgba(16,20,24,.2)}.win .star.on{fill:#101418}
+.win pre{background:rgba(255,255,255,.6);border-radius:10px;padding:10px 12px;margin:6px 0 0;font-size:14px;overflow-x:auto}
+.win .btn{background:#101418;color:#fff;border-color:#101418}.win .btn.alt{background:transparent;color:#101418}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.gt{border-color:var(--ink)}
+</style>
+<div class="kb" id="kb" aria-label="Phím lập trình"></div>
+<nav class="tabs" id="tabs" aria-label="Điều hướng">
+  <a href="#lo-trinh" data-v="home"><svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="4" cy="4" r="2.2"/><circle cx="18" cy="16" r="2.2"/><path d="M6.5 4H14a3 3 0 010 6H8a3 3 0 000 6h7.5"/></svg>Lộ trình</a>
+  <a href="#vuot-ai" data-v="game"><svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18.5V2.5M6 3h11l-2.8 3.6L17 10.2H6"/></svg>Vượt ải</a>
+  <a href="#on-tap" data-v="review"><svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="13" height="13" rx="2"/><path d="M3 14V4a2 2 0 012-2h10"/></svg>Ôn tập</a>
+  <a href="#san-choi" data-v="play"><svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l-5 5 5 5M15 5l5 5-5 5M12.5 3l-3 14"/></svg>Sân chơi</a>
+  <a href="#cap-nhat" data-v="upd"><svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a7 7 0 10-2 5.5M18 3v6h-6"/></svg>Cập nhật</a>
+</nav>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ESC[c]);
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d + n)); };
+const vnDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : esc(s); };
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const BLANK = () => ({ done: {}, prac: {}, quiz: {}, cards: {}, seen: {}, lab: {}, game: {}, last: null, ts: 0 });
+let S = Object.assign(BLANK(), store.get("hlt-p1", {}));
+let DATA = null, UPD = null, updState = "wait", ALL = [], BYID = {}, LV = {}, SAMPLE = null, dbref = null;
+let view = "home", curLesson = null;
+
+/* ---------- Progress ---------- */
+let saveT, chain = Promise.resolve();
+function save() {
+  S.ts = Date.now(); store.set("hlt-p1", S);
+  clearTimeout(saveT); saveT = setTimeout(push, 1200);
+  paintProgress();
+}
+function push() {
+  if (!dbref) return;
+  const body = JSON.parse(JSON.stringify(S));
+  chain = chain.then(() => dbref.set(body)).catch(e => { if (e && e.code === "invalid_argument") dbref = null; });
+}
+function merge(r) {
+  if (!r || typeof r !== "object") return;
+  const base = (+r.ts || 0) > (S.ts || 0) ? r : S, other = base === r ? S : r, m = BLANK();
+  for (const k of ["done", "prac", "seen", "quiz", "cards", "lab"]) m[k] = Object.assign({}, other[k] || {}, base[k] || {});
+  m.game = Object.assign({}, other.game || {}); for (const [k, v] of Object.entries(base.game || {})) m.game[k] = Math.max(+v || 0, +m.game[k] || 0);
+  m.last = typeof base.last === "string" ? base.last : S.last; m.ts = Math.max(+r.ts || 0, S.ts || 0);
+  S = m; store.set("hlt-p1", S); push(); paintProgress();
+  if (view !== "lesson" && view !== "level") route();
+}
+function markDone(id, on = true) {
+  if (on) {
+    S.done[id] = true;
+    (BYID[id]?.cards || []).forEach((_, i) => { const k = id + "#" + i; if (!S.cards[k]) S.cards[k] = { b: 1, d: today() }; });
+  } else delete S.done[id];
+  save(); paintSide();
+}
+const core = () => ALL.filter(l => l.level !== "moi");
+function paintProgress() {
+  const c = core(), n = c.filter(l => S.done[l.id]).length;
+  $("#pbar").style.width = (c.length ? n / c.length * 100 : 0) + "%";
+  $("#ptxt").textContent = n + "/" + c.length;
+}
+function nextLesson() { return ALL.find(l => !S.done[l.id]) || null; }
+const dueKeys = () => { const t = today(); return Object.keys(S.cards).filter(k => BYID[k.split("#")[0]] && S.cards[k].d <= t); };
+
+/* ---------- Lesson index (built-in + updates) ---------- */
+function rebuild() {
+  const base = DATA.lessons.map(l => Object.assign({}, l));
+  const extra = Array.isArray(UPD?.lessons) ? UPD.lessons.filter(l => l && /^[a-z0-9-]{2,40}$/.test(l.id) && l.title && Array.isArray(l.body)) : [];
+  for (const x of extra) {
+    const i = base.findIndex(b => b.id === x.id);
+    if (i >= 0) base[i] = Object.assign({}, base[i], x, { level: base[i].level, updated: true });
+    else base.push(Object.assign({ min: 15, remember: [], quiz: [], cards: [] }, x, { level: "moi" }));
+  }
+  ALL = base; BYID = {}; ALL.forEach((l, i) => { l.n = i + 1; BYID[l.id] = l; });
+  LV = {}; DATA.levels.forEach(v => LV[v.id] = v);
+  LV.moi = { id: "moi", name: "Bài bổ sung", desc: "Kiến thức mới được thêm qua các đợt cập nhật hằng tháng." };
+}
+const levelsInUse = () => Object.values(LV).filter(v => ALL.some(l => l.level === v.id));
+
+function routeHTML(compact) {
+  const nx = nextLesson();
+  return levelsInUse().map((v, vi) => {
+    const ls = ALL.filter(l => l.level === v.id), d = ls.filter(l => S.done[l.id]).length;
+    return `<div class="lvl"><h2>${compact ? "" : "Cấp " + (vi + 1) + " · "}${esc(v.name)}</h2><span class="mut">${d}/${ls.length}</span></div>`
+      + (compact ? "" : `<p class="lvd">${esc(v.desc)}</p>`)
+      + `<ol class="route">${ls.map(l => `<li><a href="#bai-${esc(l.id)}" class="${S.done[l.id] ? "done" : ""} ${nx && nx.id === l.id ? "cur" : ""} ${curLesson === l.id ? "here" : ""}"><span class="dot"></span><span><span class="t">${esc(l.title)}</span>${compact ? "" : `<span class="s"> · Bài ${l.n}${l.updated ? " · mới cập nhật" : ""}</span>`}</span><span class="r">${S.done[l.id] ? "Đã xong" : esc(l.min) + " phút"}</span></a></li>`).join("")}</ol>`;
+  }).join("");
+}
+function paintSide() { const s = $("#side"); if (s && DATA) s.innerHTML = routeHTML(true); }
+
+/* ---------- Home ---------- */
+function viewHome() {
+  const nx = nextLesson(), c = core(), done = c.filter(l => S.done[l.id]).length;
+  const solved = Object.keys(S.prac).filter(k => BYID[k]).length, due = dueKeys().length;
+  const resume = S.last && BYID[S.last] && !S.done[S.last] ? BYID[S.last] : nx;
+  $("#view").innerHTML = `<div class="col">
+  <div class="hero"><h1>Lập trình từ nền móng</h1><p>${c.length} bài, ba cấp độ, từ biến và vòng lặp đến SQL, bảo mật và làm việc cùng AI. Mỗi bài có ví dụ chạy ngay, câu hỏi nhanh và bài tập chấm tự động, trên điện thoại hay máy tính đều được.</p></div>
+  ${resume ? `<section class="next"><span class="k">${done || resume.n > 1 ? "Học tiếp" : "Bắt đầu"} · Bài ${resume.n} · ${esc(LV[resume.level]?.name)}</span><h3>${esc(resume.title)}</h3><p>${esc(resume.idea)}</p><a class="btn" href="#bai-${esc(resume.id)}">Vào bài ${resume.n}</a></section>`
+    : `<section class="next"><span class="k">Hoàn thành</span><h3>Bạn đã học xong toàn bộ lộ trình</h3><p>Giữ kiến thức bằng cách ôn thẻ mỗi ngày và thử bài tập mới do gia sư tạo.</p><a class="btn" href="#on-tap">Ôn tập</a></section>`}
+  <div class="stats"><div class="st"><b>${done}/${c.length}</b><span>bài đã xong</span></div><div class="st"><b>${solved}</b><span>bài tập đã giải</span></div><div class="st"><b>${due}</b><span>thẻ cần ôn hôm nay</span></div></div>
+  <a class="teaser gt" href="#vuot-ai"><b>Vượt ải: luyện gõ câu lệnh</b><br><span class="mut small">${Object.values(S.game).filter(v => +v > 0).length ? "Đã qua " + Object.values(S.game).filter(v => +v > 0).length + " ải. Chơi tiếp để mở vùng đất mới." : "Mỗi ải là một dạng câu lệnh, có bài học nhanh và gợi ý. Qua ải để mở ải tiếp theo."}</span></a>
+  ${routeHTML(false)}
+  ${updTeaser()}
+  <p class="mut small" style="margin-top:24px">Tiến độ được lưu tự động${dbref ? " và đồng bộ giữa điện thoại và máy tính" : " trên trình duyệt này"}.</p>
+  </div>`;
+}
+function updTeaser() {
+  if (!UPD || !UPD.checked) return `<a class="teaser" href="#cap-nhat"><b>Cập nhật kiến thức</b><br><span class="mut small">Giáo trình được rà soát mỗi tháng theo phiên bản và công nghệ mới.</span></a>`;
+  return `<a class="teaser" href="#cap-nhat"><b>Bản tin kiến thức · rà soát ngày ${vnDate(UPD.checked)}</b><br><span class="mut small">${esc(UPD.summary || "Xem các thay đổi mới nhất")}</span></a>`;
+}
+
+/* ---------- Blocks & editors ---------- */
+const EDS = {}; let edSeq = 0;
+function edHTML(cfg) {
+  const id = "e" + (++edSeq); EDS[id] = cfg;
+  const needIn = cfg.play || /input\s*\(/.test(cfg.code) || cfg.inputs;
+  return `<div class="ed" data-ed="${id}"><div class="ed-h"><span class="lab">${esc(cfg.label || "Python")}</span>
+  ${cfg.tests != null ? `<button data-a="run">Chạy thử</button><button class="btn-p" data-a="check">Nộp bài</button>` : `<button class="btn-p" data-a="run">Chạy</button>`}
+  <button data-a="reset" title="Đưa code về ban đầu">Khôi phục</button></div>
+  <textarea class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Ô soạn code">${esc(cfg.draft ?? cfg.code)}</textarea>
+  ${needIn ? `<details class="inp"${cfg.inputs ? " open" : ""}><summary>Dữ liệu cho input() · mỗi dòng một giá trị</summary><textarea rows="2" spellcheck="false" aria-label="Dữ liệu nhập">${esc(cfg.inputs || "")}</textarea></details>` : ""}
+  <pre class="out" hidden aria-live="polite"></pre></div>`;
+}
+function blockHTML(b) {
+  if (!b || typeof b !== "object") return "";
+  if (b.t === "p") return `<p>${fmt(b.x)}</p>`;
+  if (b.t === "note") return `<div class="note">${fmt(b.x)}</div>`;
+  if (b.t === "list") return `<ul class="lst">${(Array.isArray(b.x) ? b.x : []).map(i => `<li>${fmt(i)}</li>`).join("")}</ul>`;
+  if (b.t === "sh" || (b.t === "code" && b.run === false))
+    return `<div class="ed"><div class="ed-h"><span class="lab">${esc(b.cap || (b.t === "sh" ? "Lệnh" : "Chỉ để đọc · chạy trên máy của bạn"))}</span><button data-copy>Sao chép</button></div><pre class="sh">${esc(b.x)}</pre></div>`;
+  if (b.t === "code") return edHTML({ code: String(b.x || ""), inputs: b.inputs });
+  return "";
+}
+function size(ta) { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+function hydrate(root) {
+  $$("textarea.code", root).forEach(size);
+}
+function inputLines(ed) { const t = $(".inp textarea", ed); return t && t.value ? t.value.replace(/\r/g, "").split("\n") : []; }
+
+const HINTS = {
+  SyntaxError: "Sai cú pháp: kiểm tra dấu hai chấm, ngoặc, dấu nháy ở dòng báo lỗi hoặc ngay dòng trên.",
+  IndentationError: "Thụt lề chưa đúng: các dòng trong cùng một khối phải thụt đều 4 dấu cách.",
+  NameError: "Tên chưa được định nghĩa: kiểm tra chính tả, hoặc biến được dùng trước khi tạo.",
+  TypeError: "Sai kiểu dữ liệu, ví dụ cộng chuỗi với số. Thử đổi kiểu bằng int(), float(), str().",
+  ValueError: "Giá trị không hợp lệ cho thao tác này, ví dụ int(\"abc\").",
+  IndexError: "Vị trí vượt ra ngoài danh sách. Vị trí bắt đầu từ 0, cuối cùng là len - 1.",
+  KeyError: "Khoá không có trong dict. Dùng d.get(khoa) để đọc an toàn.",
+  ZeroDivisionError: "Đang chia cho 0. Kiểm tra mẫu số trước khi chia.",
+  AttributeError: "Đối tượng không có thuộc tính hay phương thức này. Kiểm tra tên và kiểu dữ liệu.",
+  RecursionError: "Đệ quy quá sâu: kiểm tra điểm dừng của hàm.",
+  ModuleNotFoundError: "Thư viện này không có sẵn trong trình duyệt. Trên máy thật hãy cài bằng pip.",
+  UnboundLocalError: "Biến được dùng trong hàm trước khi gán giá trị.",
+};
+function parseErr(msg) {
+  const lines = String(msg || "").replace(/\s+$/, "").split("\n");
+  const last = lines[lines.length - 1] || "";
+  const mm = /^([A-Za-z_][\w.]*(?:Error|Exception|Exit|Interrupt))(?::\s?(.*))?$/.exec(last);
+  let line = null; for (const l of lines) { const x = /File "<exec>", line (\d+)/.exec(l); if (x) line = +x[1]; }
+  const st = lines.findIndex(l => l.includes('File "<exec>"'));
+  return { type: mm ? mm[1] : "", text: mm ? (mm[2] || "") : last, line, tb: (st >= 0 ? lines.slice(st) : lines.slice(-5)).join("\n") };
+}
+function resBox(kind, title, body, extra) {
+  const d = document.createElement("div"); d.className = "res " + kind;
+  const b = document.createElement("b"); b.textContent = title; d.append(b);
+  if (body) { const p = document.createElement("div"); p.textContent = body; d.append(p); }
+  if (extra) d.append(extra);
+  return d;
+}
+function errBox(err, ta) {
+  const e = parseErr(err);
+  const wrap = document.createElement("div");
+  if (e.line && ta) {
+    const go = document.createElement("button"); go.textContent = "Tới dòng " + e.line;
+    go.onclick = () => { const ls = ta.value.split("\n"); let s = 0; for (let i = 0; i < e.line - 1 && i < ls.length; i++) s += ls[i].length + 1; ta.focus(); ta.setSelectionRange(s, s + (ls[e.line - 1] || "").length); };
+    wrap.append(go);
+  }
+  const det = document.createElement("details"); const sm = document.createElement("summary"); sm.textContent = "Thông báo lỗi đầy đủ";
+  const pr = document.createElement("pre"); pr.textContent = e.tb; det.append(sm, pr); wrap.append(det);
+  return resBox("bad", (e.line ? "Dòng " + e.line + " · " : "") + (e.type || "Lỗi") + (e.text ? ": " + e.text : ""), HINTS[e.type] || "", wrap);
+}
+
+/* ---------- Python runner (Pyodide in a Web Worker) ---------- */
+const BASES = ["https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/", "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/"];
+const PRE = [
+  "import builtins",
+  "builtins._INPUTS = []",
+  "def _hl_input(prompt=''):",
+  "    print(prompt, end='')",
+  "    if not builtins._INPUTS:",
+  "        print()",
+  "        raise EOFError(\"input() hết dữ liệu: hãy mở ô 'Dữ liệu cho input()' và nhập mỗi giá trị một dòng\")",
+  "    v = builtins._INPUTS.pop(0)",
+  "    print(v)",
+  "    return v",
+  "builtins.input = _hl_input",
+].join("\n");
+const WSRC = `const BASES=${JSON.stringify(BASES)};const PRE=${JSON.stringify(PRE)};
+let py=null,cur=0,buf="";
+async function boot(){let err;for(const b of BASES){try{postMessage({t:"stage",s:"Đang tải Python về trình duyệt (khoảng 10 MB, chỉ lần đầu)…"});importScripts(b+"pyodide.js");postMessage({t:"stage",s:"Đang khởi động Python…"});py=await loadPyodide({indexURL:b});break}catch(e){err=e;py=null}}
+if(!py)throw err||new Error("load");
+const d1=new TextDecoder(),d2=new TextDecoder();
+py.setStdout({write:b=>{const s=d1.decode(b,{stream:true});buf+=s;postMessage({t:"out",id:cur,s});return b.length}});
+py.setStderr({write:b=>{const s=d2.decode(b,{stream:true});buf+=s;postMessage({t:"out",id:cur,s,err:1});return b.length}});
+py.runPython(PRE);postMessage({t:"ready",v:py.runPython("import sys; sys.version.split()[0]")})}
+const booting=boot().catch(e=>postMessage({t:"fatal",s:String(e&&e.message||e)}));
+onmessage=async e=>{const m=e.data;await booting;if(!py)return;cur=m.id;buf="";
+py.globals.set("_hl_tmp",py.toPy(m.inputs||[]));py.runPython("builtins._INPUTS = list(_hl_tmp); del _hl_tmp");
+const ns=py.globals.get("dict")();ns.set("__name__","__main__");const r={t:"done",id:m.id,ok:true};
+if(m.pre){try{await py.runPythonAsync(m.pre,{globals:ns});py.runPython("import sys; sys.stdout.flush()")}catch(_){}buf=""}
+try{await py.loadPackagesFromImports(m.code)}catch(_){}
+try{await py.runPythonAsync(m.code,{globals:ns})}catch(x){r.ok=false;r.err=String(x&&x.message||x)}
+try{py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()")}catch(_){}
+if(r.ok&&m.tests!=null){ns.set("OUTPUT",buf);ns.set("USER_CODE",m.code);try{await py.runPythonAsync(m.tests,{globals:ns});r.pass=true}catch(x){r.pass=false;r.terr=String(x&&x.message||x)}}
+ns.destroy();postMessage(r)}`;
+const Py = {
+  w: null, ready: null, ver: "", jobs: new Map(), seq: 0, onStage: null,
+  boot() {
+    if (this.ready) return this.ready;
+    this.ready = new Promise((res, rej) => {
+      let w;
+      try { w = new Worker(URL.createObjectURL(new Blob([WSRC], { type: "text/javascript" }))); } catch (e) { rej(e); return; }
+      this.w = w;
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.t === "stage") this.onStage && this.onStage(m.s);
+        else if (m.t === "ready") { this.ver = m.v; res(); }
+        else if (m.t === "fatal") rej(new Error(m.s));
+        else if (m.t === "out") { const j = this.jobs.get(m.id); j && j.onOut && j.onOut(m.s, m.err); }
+        else if (m.t === "done") { const j = this.jobs.get(m.id); if (j) { clearTimeout(j.timer); this.jobs.delete(m.id); j.res(m); } }
+      };
+      w.onerror = e => { e.preventDefault && e.preventDefault(); rej(new Error(e.message || "worker")); };
+    });
+    this.ready.catch(() => this.kill());
+    return this.ready;
+  },
+  kill() {
+    try { this.w && this.w.terminate(); } catch {}
+    this.w = null; this.ready = null;
+    for (const j of this.jobs.values()) { clearTimeout(j.timer); j.res({ ok: false, killed: true }); }
+    this.jobs.clear();
+  },
+  async run(code, o = {}) {
+    await this.boot();
+    const id = ++this.seq;
+    return new Promise(res => {
+      const j = { res, onOut: o.onOut };
+      j.timer = setTimeout(() => { this.jobs.delete(id); this.kill(); res({ ok: false, timeout: true }); }, o.limit || 10000);
+      this.jobs.set(id, j);
+      this.w.postMessage({ id, code, pre: o.pre || "", tests: o.tests ?? null, inputs: o.inputs || [] });
+    });
+  },
+};
+
+async function runEd(ed, mode) {
+  const cfg = EDS[ed.dataset.ed]; if (!cfg || ed.dataset.busy) return;
+  const ta = $("textarea.code", ed), out = $(".out", ed);
+  ed.dataset.busy = 1; $$(".ed-h button", ed).forEach(b => b.disabled = true);
+  out.hidden = false; out.textContent = "";
+  const st = document.createElement("div"); st.className = "st"; st.textContent = Py.ver ? "Đang chạy…" : "Đang chuẩn bị Python…"; out.append(st);
+  const sink = document.createElement("span"); out.append(sink);
+  Py.onStage = s => { st.textContent = s; };
+  let r = null;
+  try {
+    r = await Py.run(ta.value, { tests: mode === "check" ? cfg.tests : null, inputs: inputLines(ed), limit: 10000,
+      onOut: (s, isErr) => { st.textContent = ""; const n = document.createElement("span"); if (isErr) n.className = "e"; n.textContent = s; sink.append(n); } });
+  } catch (e) {
+    st.remove(); out.append(resBox("bad", "Chưa tải được trình chạy Python", "Kiểm tra kết nối mạng rồi bấm chạy lại. Lần đầu cần tải khoảng 10 MB."));
+  }
+  if (r) {
+    st.remove();
+    if (r.timeout) out.append(resBox("bad", "Chạy quá 10 giây nên đã dừng", "Có thể do vòng lặp vô hạn (điều kiện của while không bao giờ sai) hoặc thuật toán quá chậm."));
+    else if (r.killed) out.append(resBox("bad", "Trình chạy đã khởi động lại", "Bấm chạy lần nữa."));
+    else if (!r.ok) out.append(errBox(r.err, ta));
+    else if (mode === "check") {
+      if (r.pass) out.append(resBox("good", "Đạt! Tất cả kiểm tra đều qua.", cfg.okMsg || ""));
+      else { const e = parseErr(r.terr); out.append(e.type === "AssertionError" ? resBox("bad", "Chưa đạt", e.text || "Một kiểm tra chưa qua.") : resBox("bad", "Chưa đạt · " + (e.type || "Lỗi") + (e.text ? ": " + e.text : ""), HINTS[e.type] || "")); }
+    } else if (!sink.textContent) out.append(Object.assign(document.createElement("div"), { className: "st", textContent: "Chạy xong, chương trình không in ra gì." }));
+    cfg.onResult && cfg.onResult(r, mode);
+  }
+  delete ed.dataset.busy; $$(".ed-h button", ed).forEach(b => b.disabled = false);
+}
+
+/* ---------- Lesson ---------- */
+function viewLesson(id) {
+  const l = BYID[id]; curLesson = id; S.last = id; S.seen[id] = true; save();
+  const lv = LV[l.level] || {}, lvN = levelsInUse().indexOf(lv) + 1;
+  const prev = ALL[l.n - 2], next = ALL[l.n];
+  const pr = l.practice && typeof l.practice === "object" && typeof l.practice.tests === "string" ? l.practice : null;
+  const qs = Array.isArray(l.quiz) ? l.quiz : [];
+  $("#view").innerHTML = `<article class="col">
+  <div class="crumb"><a href="#lo-trinh">Lộ trình</a> · ${l.level === "moi" ? "" : "Cấp " + lvN + " · "}${esc(lv.name)} · Bài ${l.n}/${ALL.length} · ${esc(l.min)} phút${l.updated ? " · mới cập nhật" : ""}</div>
+  <h1>${esc(l.title)}</h1>
+  <p class="idea"><mark>${esc(l.idea)}</mark></p>
+  ${(Array.isArray(l.body) ? l.body : []).map(blockHTML).join("")}
+  ${Array.isArray(l.remember) && l.remember.length ? `<div class="box rem"><h3>Ghi nhớ</h3><ol>${l.remember.map(r => `<li>${fmt(r)}</li>`).join("")}</ol></div>` : ""}
+  ${qs.length ? `<div class="sec"><h2>Kiểm tra nhanh</h2><span class="pill" id="qscore"></span></div>${qs.map((q, i) => `<div class="qz" data-q="${i}"><p>${i + 1}. ${fmt(q.q)}</p><div class="opts">${(q.a || []).map((a, j) => `<button data-o="${j}">${fmt(a)}</button>`).join("")}</div><div class="why" hidden></div></div>`).join("")}` : ""}
+  ${pr ? `<div class="sec"><h2>Bài tập</h2><span class="pill ${S.prac[id] ? "ok" : ""}" id="ppill">${S.prac[id] ? "Đã giải" : "Chưa giải"}</span></div>
+  <p>${fmt(pr.task)}</p>
+  ${edHTML({ code: String(pr.starter || ""), tests: pr.tests, draft: store.get("hlt-code-" + id, null), key: "hlt-code-" + id, label: "Bài tập · Python", lesson: id, okMsg: "Bài học đã được đánh dấu hoàn thành và thẻ ôn tập đã được thêm.", onResult: (r, mode) => { if (mode === "check" && r.pass) { S.prac[id] = true; markDone(id); paintLessonState(id); } } })}
+  <div class="row">${pr.hint ? `<details class="box" style="flex:1 1 260px;margin:0"><summary><b>Gợi ý</b></summary><p style="margin:10px 0 0">${fmt(pr.hint)}</p></details>` : ""}
+  ${typeof pr.solution === "string" ? `<details class="box" style="flex:1 1 260px;margin:0"><summary><b>Xem lời giải</b> <span class="mut small">(nên tự thử trước)</span></summary><pre class="sh" style="margin-top:10px;border-radius:10px">${esc(pr.solution)}</pre><button data-usesol style="margin-top:10px">Chép vào ô bài tập</button></details>` : ""}</div>` : ""}
+  ${Array.isArray(l.lab) && l.lab.length ? `<div class="sec"><h2>Thực hành trên máy của bạn</h2></div><ul class="lab-l">${l.lab.map((s, i) => `<li><label><input type="checkbox" data-lab="${i}" ${S.lab[id]?.[i] ? "checked" : ""}><span>${fmt(s)}</span></label></li>`).join("")}</ul>` : ""}
+  ${tutorHTML("lesson")}
+  <div class="donebar"><button class="${S.done[id] ? "" : "btn-p"}" id="donebtn">${S.done[id] ? "Đã học xong · bỏ đánh dấu" : "Đánh dấu đã học xong"}</button><span class="mut small">Học xong thì các thẻ ghi nhớ của bài được đưa vào mục Ôn tập.</span></div>
+  <nav class="pager">${prev ? `<a href="#bai-${esc(prev.id)}"><span>Bài trước</span><b>${esc(prev.title)}</b></a>` : ""}${next ? `<a class="nx" href="#bai-${esc(next.id)}"><span>Bài tiếp</span><b>${esc(next.title)}</b></a>` : ""}</nav>
+  </article>`;
+  hydrate($("#view"));
+  // quiz
+  const qa = S.quiz[id] || {};
+  const score = () => { const v = Object.values(S.quiz[id] || {}); $("#qscore") && ($("#qscore").textContent = v.length ? `${v.filter(Boolean).length}/${qs.length} đúng` : `${qs.length} câu`); };
+  $$(".qz").forEach(box => {
+    const i = +box.dataset.q, q = qs[i];
+    const show = j => {
+      $$(".opts button", box).forEach((b, k) => { b.disabled = true; b.classList.toggle("right", k === q.c); b.classList.toggle("wrong", k === j && j !== q.c); });
+      const w = $(".why", box); w.hidden = false; w.innerHTML = `<b>${j === q.c ? "Chính xác." : "Chưa đúng."}</b>${fmt(q.why || "")} <button data-retry style="min-height:36px;margin-left:6px;font-size:13px">Làm lại</button>`;
+    };
+    if (i in qa && typeof qa[i] === "number") show(qa[i]);
+    box.addEventListener("click", e => {
+      const o = e.target.closest("[data-o]");
+      if (o) { const j = +o.dataset.o; (S.quiz[id] = S.quiz[id] || {})[i] = j; save(); show(j); score(); return; }
+      if (e.target.closest("[data-retry]")) { delete (S.quiz[id] || {})[i]; save(); $$(".opts button", box).forEach(b => { b.disabled = false; b.className = ""; }); $(".why", box).hidden = true; score(); }
+    });
+  });
+  score();
+  const us = $("[data-usesol]");
+  if (us) us.onclick = () => { const pe = [...$$(".ed")].find(x => EDS[x.dataset.ed]?.tests != null && !EDS[x.dataset.ed].gen); if (pe) { const t = $("textarea.code", pe); t.value = String(pr.solution); size(t); store.set(EDS[pe.dataset.ed].key, t.value); t.focus(); } };
+  $$("[data-lab]").forEach(cb => cb.onchange = () => { (S.lab[id] = S.lab[id] || {})[cb.dataset.lab] = cb.checked; save(); });
+  $("#donebtn").onclick = () => { markDone(id, !S.done[id]); paintLessonState(id); };
+  bindTutor($("#view"), { lesson: l });
+}
+function paintLessonState(id) {
+  const b = $("#donebtn"); if (b) { b.textContent = S.done[id] ? "Đã học xong · bỏ đánh dấu" : "Đánh dấu đã học xong"; b.className = S.done[id] ? "" : "btn-p"; }
+  const p = $("#ppill"); if (p) { p.textContent = S.prac[id] ? "Đã giải" : "Chưa giải"; p.classList.toggle("ok", !!S.prac[id]); }
+}
+
+/* ---------- AI tutor (sample capability) ---------- */
+function tutorHTML(ctx) {
+  if (!SAMPLE) return `<div class="tutor" id="tutor-off" hidden></div>`;
+  const chips = ctx === "lesson"
+    ? [["simple", "Giải thích đơn giản hơn"], ["work", "Ví dụ trong công việc"], ["mycode", "Xem code bài tập của tôi"], ["newex", "Tạo bài tập mới"]]
+    : [["explain", "Giải thích code này"], ["review", "Nhận xét và cải thiện"]];
+  return `<section class="tutor"><h3>Hỏi gia sư AI</h3><p class="mut small" style="margin:4px 0 0">Gia sư giải thích theo cách khác, xem code của bạn, hoặc ra bài tập mới. Câu trả lời của AI có thể sai: hãy chạy thử để kiểm chứng.</p>
+  <div class="chips">${chips.map(([k, t]) => `<button data-t="${k}">${t}</button>`).join("")}</div>
+  <form class="ask"><input name="q" placeholder="Hoặc gõ câu hỏi của bạn…" aria-label="Câu hỏi cho gia sư" autocomplete="off"><button class="btn-p">Hỏi</button></form>
+  <div class="ans" aria-live="polite"></div><div class="genex"></div></section>`;
+}
+function md(t) {
+  return String(t || "").split(/```[a-zA-Z]*\n?/).map((seg, i) => i % 2 ? `<pre><code>${esc(seg.replace(/\n$/, ""))}</code></pre>` : fmt(seg).replace(/\n/g, "<br>")).join("");
+}
+const SYS = "Bạn là gia sư lập trình kiên nhẫn cho người mới, luôn trả lời bằng tiếng Việt, ngắn gọn (dưới 200 từ), dùng Python 3 và ví dụ đơn giản. Đặt code trong khối ```python.";
+let tutorAbort = null;
+async function askTutor(prompt, ans) {
+  if (!SAMPLE) return;
+  tutorAbort && tutorAbort.abort(); tutorAbort = new AbortController();
+  ans.textContent = "Gia sư đang suy nghĩ…";
+  try {
+    const r = await SAMPLE(SYS + "\n\n" + prompt, { signal: tutorAbort.signal, onText: ({ text }) => { ans.innerHTML = md(text); } });
+    ans.innerHTML = md(r.text);
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    ans.textContent = e && e.code === "rate_limited" ? "Gia sư đang bận, hãy thử lại sau ít phút." : e && e.code === "not_granted" ? "Trang chưa được phép dùng gia sư AI." : "Chưa hỏi được gia sư lúc này, hãy thử lại.";
+  }
+}
+function practiceCode() { const pe = [...$$(".ed")].find(x => EDS[x.dataset.ed]?.tests != null && !EDS[x.dataset.ed].gen); return pe ? $("textarea.code", pe).value : ""; }
+function lastOut(ed) { return ed ? ($(".out", ed)?.textContent || "").slice(0, 1500) : ""; }
+function bindTutor(root, ctx) {
+  const t = $(".tutor", root); if (!t || !SAMPLE) return;
+  const ans = $(".ans", t), l = ctx.lesson;
+  const about = l ? `Học viên đang học bài "${l.title}". Ý chính của bài: ${l.idea}` : "Học viên đang thử code tự do trong sân chơi.";
+  t.addEventListener("click", async e => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    const k = b.dataset.t;
+    if (k === "simple") askTutor(about + "\nHãy giải thích lại nội dung bài này thật đơn giản, như cho người chưa từng lập trình, kèm một phép so sánh đời thường và một ví dụ code 3-6 dòng.", ans);
+    if (k === "work") askTutor(about + "\nCho 2 ví dụ thực tế trong công việc văn phòng hoặc quản lý hồ sơ nơi kiến thức này hữu ích, mỗi ví dụ kèm đoạn code ngắn.", ans);
+    if (k === "mycode") {
+      const pe = [...$$(".ed")].find(x => EDS[x.dataset.ed]?.tests != null && !EDS[x.dataset.ed].gen);
+      askTutor(about + `\nĐề bài tập: ${l?.practice?.task || ""}\nCode của học viên:\n\`\`\`python\n${practiceCode()}\n\`\`\`\nKết quả chạy/chấm gần nhất:\n${lastOut(pe) || "(chưa chạy)"}\nHãy chỉ ra chỗ sai hoặc chưa tốt và gợi ý hướng sửa từng bước. KHÔNG viết sẵn toàn bộ lời giải.`, ans);
+    }
+    if (k === "explain" || k === "review") {
+      const code = $("textarea.code", root)?.value || "";
+      askTutor(about + `\nCode:\n\`\`\`python\n${code}\n\`\`\`\n` + (k === "explain" ? "Giải thích từng phần code này làm gì." : "Nhận xét code này: lỗi tiềm ẩn, cách viết gọn và rõ hơn, trường hợp biên cần thử."), ans);
+    }
+    if (k === "newex") genExercise(l, t, ans);
+  });
+  $(".ask", t).addEventListener("submit", e => {
+    e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return;
+    const code = l ? practiceCode() : ($("textarea.code", root)?.value || "");
+    askTutor(about + (code ? `\nCode hiện tại của học viên:\n\`\`\`python\n${code}\n\`\`\`` : "") + `\nCâu hỏi: ${q}`, ans);
+  });
+}
+async function genExercise(l, t, ans) {
+  const box = $(".genex", t); ans.textContent = "Gia sư đang soạn bài tập mới…"; box.innerHTML = "";
+  let v;
+  try {
+    v = await SAMPLE.json(`Tạo MỘT bài tập Python mới, mức dễ đến vừa, cho người vừa học bài "${l.title}" (ý chính: ${l.idea}). Khác với bài tập có sẵn: ${l.practice?.task || "không có"}.
+Trả về JSON đúng dạng {"task": "...", "starter": "...", "tests": "...", "hint": "..."}:
+- task: đề bài bằng tiếng Việt, yêu cầu viết MỘT hàm có tên cụ thể, nêu rõ đầu vào, đầu ra và 1 ví dụ.
+- starter: code Python khởi đầu, có dòng def của hàm và thân hàm chỉ là "return None".
+- tests: 3 đến 5 câu lệnh assert Python gọi hàm đó, mỗi assert có thông báo lỗi tiếng Việt; không dùng input(), mạng, file hay thư viện ngoài thư viện chuẩn.
+- hint: một câu gợi ý ngắn.
+Chỉ trả về JSON.`);
+  } catch (e) { ans.textContent = e && e.code === "rate_limited" ? "Gia sư đang bận, hãy thử lại sau ít phút." : "Chưa tạo được bài tập, hãy thử lại."; return; }
+  if (!v || typeof v.task !== "string" || typeof v.starter !== "string" || typeof v.tests !== "string") { ans.textContent = "Bài tập nhận về không hợp lệ, hãy thử lại."; return; }
+  ans.textContent = "";
+  box.innerHTML = `<h3 style="margin:16px 0 8px">Bài tập mới do gia sư tạo</h3><p>${fmt(v.task)}</p>` + edHTML({ code: v.starter.slice(0, 4000), tests: v.tests.slice(0, 4000), gen: true, label: "Bài tập AI · Python" }) + (typeof v.hint === "string" ? `<details class="box"><summary><b>Gợi ý</b></summary><p style="margin:10px 0 0">${fmt(v.hint)}</p></details>` : "") + `<p class="mut small">Đề và phần chấm do AI tạo nên đôi khi chưa chuẩn; nếu thấy vô lý, hãy tạo bài khác.</p>`;
+  hydrate(box);
+}
+
+/* ---------- Review (spaced repetition) ---------- */
+let RQ = [], rMode = "due";
+const STEP = [0, 1, 2, 4, 8, 16];
+function viewReview(fresh = true) {
+  if (fresh) { RQ = dueKeys(); rMode = "due"; for (let i = RQ.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [RQ[i], RQ[j]] = [RQ[j], RQ[i]]; } }
+  const total = Object.keys(S.cards).filter(k => BYID[k.split("#")[0]]).length;
+  let inner;
+  if (!total) inner = `<div class="box"><h3>Chưa có thẻ nào</h3><p class="mut" style="margin:8px 0 0">Học xong một bài (giải bài tập hoặc bấm "Đánh dấu đã học xong") thì các thẻ ghi nhớ của bài sẽ xuất hiện ở đây.</p></div>${nextLesson() ? `<a class="btn btn-p" href="#bai-${esc(nextLesson().id)}">Vào bài tiếp theo</a>` : ""}`;
+  else if (!RQ.length) inner = `<div class="box"><h3>${rMode === "due" ? "Hôm nay đã ôn xong" : "Hết lượt ôn thêm"}</h3><p class="mut" style="margin:8px 0 0">Bạn có ${total} thẻ. Thẻ nhớ tốt sẽ quay lại sau 1, 2, 4, 8, rồi 16 ngày; thẻ quên sẽ quay lại ngay.</p></div><button class="btn-p" id="more">Ôn thêm 10 thẻ ngẫu nhiên</button>`;
+  else {
+    const k = RQ[0], [lid, ci] = k.split("#"), l = BYID[lid], c = (l.cards || [])[+ci] || ["", ""], st = S.cards[k] || { b: 1 };
+    inner = `<p class="mut">Còn ${RQ.length} thẻ ${rMode === "due" ? "cần ôn hôm nay" : "trong lượt ôn thêm"}</p>
+    <div class="card"><div><div class="from">Bài ${l.n} · ${esc(l.title)}</div><div class="f">${fmt(c[0])}</div><div class="b" id="back" hidden>${fmt(c[1])}</div><div class="boxes" title="Mức ghi nhớ">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= st.b ? "on" : ""}"></i>`).join("")}</div></div></div>
+    <div id="act"><button class="btn-p" id="flip" style="width:100%">Lật thẻ</button></div>`;
+  }
+  $("#view").innerHTML = `<div class="col"><h1>Ôn tập</h1><p class="mut" style="margin-top:10px">Tự nhớ lại câu trả lời trước khi lật thẻ, rồi chấm thật lòng. Ôn đúng lúc sắp quên giúp nhớ lâu hơn nhiều so với đọc lại.</p>${inner}</div>`;
+  const m = $("#more"); if (m) m.onclick = () => { RQ = Object.keys(S.cards).filter(k => BYID[k.split("#")[0]]).sort(() => Math.random() - .5).slice(0, 10); rMode = "more"; viewReview(false); };
+  const f = $("#flip"); if (f) f.onclick = () => {
+    $("#back").hidden = false;
+    $("#act").innerHTML = `<div class="grade"><button id="g0">Chưa nhớ</button><button class="btn-p" id="g1">Nhớ rồi</button></div>`;
+    $("#g0").onclick = () => grade(false); $("#g1").onclick = () => grade(true); $("#g1").focus();
+  };
+}
+function grade(ok) {
+  const k = RQ.shift(), c = S.cards[k] || { b: 1 };
+  if (ok) { c.b = Math.min((c.b || 1) + 1, 5); c.d = addDays(today(), STEP[c.b]); }
+  else { c.b = 1; c.d = today(); RQ.push(k); }
+  S.cards[k] = c; save(); viewReview(false);
+}
+
+/* ---------- Playground ---------- */
+const PLAY0 = `# Sân chơi: viết và chạy Python tuỳ ý
+ten = input("Tên bạn: ")
+for i in range(3):
+    print(f"Xin chào {ten}, lần {i + 1}")
+`;
+function viewPlay() {
+  $("#view").innerHTML = `<div class="col"><h1>Sân chơi</h1><p class="mut" style="margin:10px 0 20px">Viết thử bất cứ đoạn Python nào. Code được lưu tự động trên trình duyệt này. Ctrl + Enter để chạy trên máy tính.</p>
+  ${edHTML({ code: PLAY0, draft: store.get("hlt-play", null), key: "hlt-play", play: true, inputs: store.get("hlt-play-in", "Lan"), label: "Python " + (Py.ver || "") })}
+  ${tutorHTML("play")}</div>`;
+  hydrate($("#view"));
+  const it = $(".inp textarea"); it && it.addEventListener("input", () => store.set("hlt-play-in", it.value));
+  bindTutor($("#view"), {});
+}
+
+/* ---------- Updates ---------- */
+function viewUpd() {
+  const u = UPD && typeof UPD === "object" ? UPD : null, m = DATA.meta || {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const vers = arr(u?.versions).filter(v => v && v.name);
+  const items = arr(u?.items).filter(i => i && i.title);
+  const focus = arr(u?.focus).filter(Boolean);
+  const extra = ALL.filter(l => l.level === "moi" || l.updated);
+  let state = "";
+  if (!u || !u.checked) state = updState === "wait" ? "Đang tải bản tin…" : updState === "slow" ? "Chưa kết nối được tới bản tin, có thể do mạng. Nội dung bài học vẫn dùng bình thường." : "Chưa có bản tin cập nhật nào.";
+  $("#view").innerHTML = `<div class="col"><h1>Cập nhật kiến thức</h1>
+  <p class="mut" style="margin:10px 0 20px">${STATIC_UPD ? "Bản tin dưới đây được chụp lại lúc xuất bản trang này. Bản chạy trên Claude được rà soát tự động mỗi tháng: phiên bản ngôn ngữ và công cụ mới, thay đổi đáng chú ý cho người học, bài bổ sung hoặc bài sửa lại khi cần." : "Mỗi tháng, giáo trình được rà soát tự động: phiên bản ngôn ngữ và công cụ mới, thay đổi đáng chú ý cho người học, và bài bổ sung hoặc bài sửa lại khi cần. Bạn không cần làm gì, nội dung mới tự hiện ở đây và trong lộ trình."}</p>
+  ${u && u.checked ? `<div class="next"><span class="k">Rà soát gần nhất · ${vnDate(u.checked)}</span><p>${esc(u.summary || "")}</p></div>` : `<div class="box">${esc(state)}</div>`}
+  ${focus.length ? `<h2>Nên ưu tiên lúc này</h2><ul class="lst">${focus.map(f => `<li>${fmt(f)}</li>`).join("")}</ul>` : ""}
+  ${vers.length ? `<h2>Phiên bản hiện hành</h2><table class="stack"><thead><tr><th>Công nghệ</th><th>Phiên bản</th><th>Ghi chú</th></tr></thead><tbody>${vers.map(v => `<tr><td><b>${esc(v.name)}</b></td><td class="mono">${esc(v.value)}</td><td>${fmt(v.note || "")}</td></tr>`).join("")}</tbody></table>` : ""}
+  ${items.length ? `<h2>Có gì mới</h2><ul class="items">${items.map(i => `<li><div class="d">${vnDate(i.date)}${i.tag ? " · " + esc(i.tag) : ""}</div><h3>${esc(i.title)}</h3><p style="margin:0">${fmt(i.text || "")}</p>${typeof i.url === "string" && /^https:\/\//.test(i.url) ? `<p class="small" style="margin:6px 0 0"><a href="${esc(i.url)}" target="_blank" rel="noopener">Nguồn</a></p>` : ""}${i.lesson && BYID[i.lesson] ? `<p class="small" style="margin:6px 0 0"><a href="#bai-${esc(i.lesson)}">Xem bài liên quan</a></p>` : ""}</li>`).join("")}</ul>` : ""}
+  ${extra.length ? `<h2>Bài mới và bài vừa sửa</h2><ol class="route">${extra.map(l => `<li><a href="#bai-${esc(l.id)}" class="${S.done[l.id] ? "done" : ""}"><span class="dot"></span><span class="t">${esc(l.title)}</span><span class="r">${l.updated ? "Đã sửa" : "Bài mới"}</span></a></li>`).join("")}</ol>` : ""}
+  <h2>Giáo trình gốc</h2><p>${esc(m.python || "")} ${esc(m.runtime || "")}</p><p class="mut small">Giáo trình gốc rà soát ngày ${vnDate(m.reviewed)}.</p></div>`;
+}
+
+/* ---------- Game: Vượt ải ---------- */
+let GAME = null, curLv = null, GH = {};
+const KIND = { py: ["Python", ">>>"], sql: ["SQL", "sql>"], sh: ["Terminal", "$"] };
+const lvKey = n => "a" + n;
+const won = n => (+S.game[lvKey(n)] || 0) > 0;
+const unlocked = n => n === 1 || won(n - 1);
+const starSvg = on => `<svg class="star${on ? " on" : ""}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L10 14.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg>`;
+const starsHTML = k => `<span class="stars" role="img" aria-label="${k}/3 sao">${[1, 2, 3].map(i => starSvg(i <= k)).join("")}</span>`;
+const LOCK = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>`;
+async function loadGame() {
+  if (GAME) return GAME;
+  const r = await fetch("game.json"); if (!r.ok) throw new Error(r.status);
+  GAME = await r.json(); return GAME;
+}
+function gameTotals() {
+  const ls = GAME ? GAME.levels : [];
+  return { passed: ls.filter(l => won(l.n)).length, stars: ls.reduce((a, l) => a + (+S.game[lvKey(l.n)] || 0), 0), total: ls.length, next: ls.find(l => !won(l.n)) || null };
+}
+async function showGame(n) {
+  if (!GAME) {
+    $("#view").innerHTML = `<div class="col hero"><h1>Vượt ải</h1><p>Đang tải bản đồ…</p></div>`;
+    try { await loadGame(); } catch { $("#view").innerHTML = `<div class="col hero"><h1>Vượt ải</h1><p>Chưa tải được bản đồ ải. Hãy kiểm tra mạng rồi tải lại trang.</p></div>`; return; }
+    if (!location.hash.startsWith(n ? "#ai-" : "#vuot-ai")) return;
+  }
+  n ? viewLevel(n) : viewMap();
+}
+function viewMap() {
+  curLv = null;
+  const t = gameTotals();
+  $("#view").innerHTML = `<div class="col">
+  <div class="hero"><h1>Vượt ải</h1><p>${t.total} ải, mỗi ải luyện một dạng câu lệnh. Đọc bài học nhanh, tự gõ câu lệnh, qua ải thì mở ải tiếp theo. Không cần gợi ý thì được 3 sao.</p></div>
+  ${t.next ? `<section class="next"><span class="k">${t.passed ? "Ải tiếp theo" : "Bắt đầu"} · Ải ${t.next.n} · ${esc(t.next.stmt)}</span><h3>${esc(t.next.title)}</h3><p>${fmt(t.next.task)}</p><a class="btn" href="#ai-${t.next.n}">Vào ải ${t.next.n}</a></section>`
+    : `<section class="next"><span class="k">Chinh phục</span><h3>Bạn đã qua toàn bộ ${t.total} ải</h3><p>Chơi lại các ải chưa đủ 3 sao, không dùng gợi ý, để luyện tay cho thật nhuyễn.</p></section>`}
+  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="st"><b>${t.passed}/${t.total}</b><span>ải đã qua</span></div><div class="st"><b>${t.stars}/${t.total * 3}</b><span>sao</span></div></div>
+  ${GAME.regions.map((r, ri) => {
+    const ls = GAME.levels.filter(l => l.r === r.id);
+    return `<section><div class="lvl"><h2>Vùng ${ri + 1} · ${esc(r.name)}</h2><span class="mut">${ls.filter(l => won(l.n)).length}/${ls.length}</span></div><p class="lvd">${esc(r.desc)}</p>
+    <div class="nodes">${ls.map(l => {
+      const k = +S.game[lvKey(l.n)] || 0;
+      if (!unlocked(l.n)) return `<div class="node lock" aria-disabled="true"><span class="num">${LOCK}</span><span class="nt">${esc(l.title)}</span><span class="ns">Qua ải ${l.n - 1} để mở</span></div>`;
+      return `<a class="node ${k ? "won" : ""} ${t.next && t.next.n === l.n ? "cur" : ""}" href="#ai-${l.n}"><span class="num">${l.n}</span><span class="nt">${esc(l.title)}</span><span class="ns">${esc(l.stmt)}</span>${k ? starsHTML(k) : ""}</a>`;
+    }).join("")}</div></section>`;
+  }).join("")}
+  </div>`;
+}
+function viewLevel(n) {
+  const lv = GAME.levels[n - 1];
+  if (!lv) return viewMap();
+  if (!unlocked(n)) {
+    const t = gameTotals();
+    $("#view").innerHTML = `<div class="col"><div class="crumb"><a href="#vuot-ai">Bản đồ</a></div><h1>Ải ${n} còn khoá</h1><p class="mut" style="margin-top:10px">Qua lần lượt từng ải để mở ải này.</p>${t.next ? `<a class="btn btn-p" href="#ai-${t.next.n}">Đến ải ${t.next.n}</a>` : ""}</div>`;
+    return;
+  }
+  curLv = lv; GH[n] = GH[n] || 0;
+  const reg = GAME.regions.findIndex(r => r.id === lv.r), R = GAME.regions[reg] || {};
+  const k = +S.game[lvKey(n)] || 0, [kl, ps] = KIND[lv.kind] || KIND.py, les = BYID[lv.lesson];
+  const tip = lv.multi ? (coarse ? "Xong thì bấm Kiểm tra" : "Ctrl + Enter để kiểm tra") : "Enter để kiểm tra";
+  const prev = GAME.levels[n - 2], next = GAME.levels[n];
+  $("#view").innerHTML = `<div class="col game">
+  <div class="crumb"><a href="#vuot-ai">Bản đồ</a> · Vùng ${reg + 1} · ${esc(R.name)} · Ải ${n}/${GAME.levels.length}</div>
+  <h1>${esc(lv.title)}</h1>
+  <div class="row" style="margin-top:12px"><span class="stmt">Câu lệnh: ${esc(lv.stmt)}</span>${k ? starsHTML(k) : ""}</div>
+  <details class="box learn" ${k ? "" : "open"} style="margin-top:20px"><summary><h3>Bài học nhanh</h3></summary>
+    <p style="margin-top:10px">${fmt(lv.learn)}</p><pre class="sh ex">${esc(lv.ex)}</pre>
+    ${les ? `<p class="small" style="margin:12px 0 0"><a href="#bai-${esc(les.id)}">Học kỹ hơn: Bài ${les.n} · ${esc(les.title)}</a></p>` : ""}</details>
+  <h2>Nhiệm vụ</h2><p>${fmt(lv.task)}</p>
+  ${lv.given ? `<div class="given"><span>Đã có sẵn</span><pre>${esc(lv.given)}</pre></div>` : ""}
+  ${lv.table ? `<div class="given"><span>Bảng ${esc(lv.table.name)}</span><div class="scroll"><table><thead><tr>${lv.table.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${lv.table.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>` : ""}
+  ${lv.inputs ? `<p class="small mut">Người dùng sẽ nhập: <code>${esc(lv.inputs.join(", "))}</code></p>` : ""}
+  <div class="term"><div class="term-h"><span>${kl}</span><span>${tip}</span></div>
+    <div class="term-b" data-ps="${esc(ps)}"><textarea id="gin" class="code" rows="${lv.multi ? 4 : 1}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Ô gõ câu lệnh" placeholder="Gõ câu lệnh của bạn"></textarea></div>
+    <pre class="gcon" id="gcon" hidden aria-live="polite"></pre></div>
+  <div class="row"><button class="btn-p" id="gok">Kiểm tra</button><button id="ghint"></button><button id="gclr">Xoá</button></div>
+  <ol class="hints" id="ghl"></ol><div id="gans"></div><div id="gfb" aria-live="polite"></div>
+  <nav class="pager">${prev ? `<a href="#ai-${n - 1}"><span>Ải trước</span><b>${esc(prev.title)}</b></a>` : ""}${next && unlocked(n + 1) ? `<a class="nx" href="#ai-${n + 1}"><span>Ải tiếp</span><b>${esc(next.title)}</b></a>` : ""}</nav>
+  </div>`;
+  paintHints();
+  $("#gok").onclick = gameSubmit;
+  $("#ghint").onclick = () => { GH[n] = Math.min(GH[n] + 1, 4); paintHints(); };
+  $("#gclr").onclick = () => { const ta = $("#gin"); ta.value = ""; size(ta); ta.focus(); $("#gfb").textContent = ""; };
+  hydrate($("#view"));
+}
+function paintHints() {
+  const lv = curLv, h = GH[lv.n], b = $("#ghint");
+  $("#ghl").innerHTML = lv.hints.slice(0, Math.min(h, 3)).map(x => `<li>${fmt(x)}</li>`).join("");
+  b.textContent = h < 3 ? `Gợi ý ${h + 1}/3` : "Xem đáp án"; b.hidden = h >= 4;
+  $("#gans").innerHTML = h >= 4 ? `<div class="given"><span>Đáp án mẫu: hãy tự gõ lại để qua ải</span><pre>${esc(lv.answer)}</pre></div>` : "";
+}
+const sqlWrap = t => "_SQL = " + JSON.stringify(t) + "\nfor _r in _db.execute(_SQL).fetchall():\n    print(\" | \".join(map(str, _r)))";
+function checkSh(lv, text) {
+  const lines = text.split("\n").map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean);
+  const need = lv.accept.length;
+  if (lines.length !== need) return { ok: false, msg: need > 1 ? `Cần đúng ${need} lệnh, mỗi lệnh một dòng; bạn đang gõ ${lines.length} lệnh.` : "Chỉ cần đúng một lệnh trên một dòng." };
+  for (let i = 0; i < need; i++) {
+    if (!lv.accept[i].some(p => new RegExp(p).test(lines[i]))) return { ok: false, msg: (need > 1 ? `Lệnh ở dòng ${i + 1} chưa đúng: ` : "Lệnh chưa đúng: ") + lines[i] + ". Kiểm tra tên lệnh, chính tả và dấu cách." };
+  }
+  return { ok: true };
+}
+let gBusy = false;
+async function gameSubmit() {
+  const lv = curLv; if (!lv || gBusy) return;
+  const ta = $("#gin"), con = $("#gcon"), fb = $("#gfb"), text = ta.value.replace(/\s+$/, "");
+  fb.textContent = "";
+  if (!text.trim()) { fb.append(resBox("bad", "Chưa gõ gì", "Gõ câu lệnh vào ô rồi bấm Kiểm tra.")); return; }
+  con.hidden = false; con.textContent = "";
+  if (lv.kind === "sh") {
+    const r = checkSh(lv, text);
+    con.textContent = text.split("\n").filter(s => s.trim()).map(s => "$ " + s.trim()).join("\n") + (r.ok && lv.out ? "\n" + lv.out : "");
+    return r.ok ? gameWin() : fb.append(resBox("bad", "Chưa qua ải", r.msg));
+  }
+  gBusy = true; $("#gok").disabled = true;
+  const st = document.createElement("span"); st.className = "st"; st.textContent = Py.ver ? "Đang kiểm tra…" : "Đang chuẩn bị Python (lần đầu cần tải khoảng 10 MB)…"; con.append(st);
+  Py.onStage = s => { st.textContent = s; };
+  let r = null;
+  try {
+    r = await Py.run(lv.kind === "sql" ? sqlWrap(text) : text, { pre: lv.setup || "", tests: GAME.testPre + "\n" + lv.check, inputs: lv.inputs || [], limit: 10000,
+      onOut: s => { st.textContent = ""; con.append(s); } });
+  } catch { fb.append(resBox("bad", "Chưa tải được trình chạy Python", "Kiểm tra kết nối mạng rồi bấm Kiểm tra lại.")); }
+  st.remove(); if (!con.textContent) con.hidden = true;
+  gBusy = false; $("#gok").disabled = false;
+  if (!r || curLv !== lv) return;
+  if (r.timeout) fb.append(resBox("bad", "Chạy quá 10 giây nên đã dừng", "Có thể vòng lặp không bao giờ dừng: kiểm tra điều kiện của while."));
+  else if (r.killed) fb.append(resBox("bad", "Trình chạy vừa khởi động lại", "Bấm Kiểm tra lần nữa."));
+  else if (!r.ok) {
+    if (lv.kind === "sql") { const e = parseErr(r.err); fb.append(resBox("bad", "Câu SQL bị lỗi: " + (e.text || e.type), "Kiểm tra chính tả SELECT, FROM, WHERE, GROUP BY, ORDER BY và dấu phẩy giữa các cột.")); }
+    else fb.append(errBox(r.err, ta));
+  } else if (r.pass) gameWin();
+  else { const e = parseErr(r.terr); fb.append(resBox("bad", "Chưa qua ải", e.type === "AssertionError" ? (e.text || "Kết quả chưa đúng yêu cầu.") : (e.type || "Lỗi") + (e.text ? ": " + e.text : ""))); }
+}
+function gameWin() {
+  const lv = curLv, n = lv.n, h = GH[n] || 0, k = h === 0 ? 3 : h === 1 ? 2 : 1, key = lvKey(n);
+  const best = Math.max(+S.game[key] || 0, k); S.game[key] = best; save();
+  const next = GAME.levels[n], typed = $("#gin").value.trim();
+  const fb = $("#gfb");
+  fb.innerHTML = `<section class="win"><span class="k">Qua ải ${n}!</span>${starsHTML(k)}
+  <p>${k === 3 ? "Tuyệt vời: tự làm không cần gợi ý." : k === 2 ? "Rất tốt: chỉ cần một gợi ý." : "Đã qua ải. Thử chơi lại không dùng gợi ý để lấy đủ 3 sao."}</p>
+  ${typed !== lv.answer.trim() ? `<div><span class="small" style="font-weight:700">Một cách viết mẫu khác</span><pre>${esc(lv.answer)}</pre></div>` : ""}
+  <div class="row">${next ? `<a class="btn" href="#ai-${n + 1}" id="gnext">Ải ${n + 1}: ${esc(next.title)}</a>` : `<span><b>Bạn đã chinh phục toàn bộ ${GAME.levels.length} ải!</b></span>`}<a class="btn alt" href="#vuot-ai">Bản đồ</a></div></section>`;
+  const nx = $("#gnext"); if (nx) nx.focus({ preventScroll: true });
+  fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "center" });
+  paintSide();
+}
+
+/* ---------- Router ---------- */
+function route() {
+  if (!DATA) return;
+  const h = decodeURIComponent(location.hash.slice(1)) || "lo-trinh";
+  const prevView = view, prevLesson = curLesson;
+  if (h.startsWith("bai-") && BYID[h.slice(4)]) { view = "lesson"; viewLesson(h.slice(4)); }
+  else if (h === "vuot-ai") { curLesson = null; view = "game"; showGame(0); }
+  else if (/^ai-\d{1,3}$/.test(h)) { curLesson = null; view = "level"; showGame(+h.slice(3)); }
+  else { curLesson = null; if (h === "on-tap") { view = "review"; viewReview(); } else if (h === "san-choi") { view = "play"; viewPlay(); } else if (h === "cap-nhat") { view = "upd"; viewUpd(); } else { view = "home"; viewHome(); } }
+  $$("#tabs a, #navd a").forEach(a => a.classList.toggle("on", a.dataset.v === view || (view === "lesson" && a.dataset.v === "home") || (view === "level" && a.dataset.v === "game")));
+  paintSide(); paintProgress();
+  if (prevView !== view || prevLesson !== curLesson || view === "level") window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+/* ---------- Editor events (delegated) ---------- */
+const view$ = document.body;
+view$.addEventListener("click", e => {
+  const b = e.target.closest(".ed-h button, [data-copy]"); if (!b) return;
+  const ed = b.closest(".ed");
+  if (b.hasAttribute("data-copy")) { const t = $("pre", ed).textContent; navigator.clipboard?.writeText(t).then(() => { b.textContent = "Đã chép"; setTimeout(() => b.textContent = "Sao chép", 1500); }, () => { b.textContent = "Không chép được"; }); return; }
+  const a = b.dataset.a;
+  if (a === "run" || a === "check") runEd(ed, a);
+  if (a === "reset") { const c = EDS[ed.dataset.ed], ta = $("textarea.code", ed); ta.value = c.code; size(ta); if (c.key) store.set(c.key, null); $(".out", ed).hidden = true; }
+});
+view$.addEventListener("input", e => {
+  const ta = e.target; if (!ta.matches("textarea.code")) return;
+  size(ta); const ed = ta.closest(".ed"), c = ed && EDS[ed.dataset.ed]; if (c && c.key) { clearTimeout(c._t); c._t = setTimeout(() => store.set(c.key, ta.value), 400); }
+});
+function insert(ta, text) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input", { bubbles: true })); }
+view$.addEventListener("keydown", e => {
+  const ta = e.target; if (!ta.matches || !ta.matches("textarea.code")) return;
+  if (ta.id === "gin" && e.key === "Enter" && !e.isComposing && (e.ctrlKey || e.metaKey || (curLv && !curLv.multi && !e.shiftKey))) { e.preventDefault(); gameSubmit(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && ta.closest(".ed")) { e.preventDefault(); const ed = ta.closest(".ed"); runEd(ed, EDS[ed.dataset.ed]?.tests != null ? "check" : "run"); return; }
+  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insert(ta, "    "); return; }
+  if (e.key === "Enter" && !e.isComposing) {
+    const before = ta.value.slice(0, ta.selectionStart), line = before.slice(before.lastIndexOf("\n") + 1);
+    let ind = (/^[ \t]*/.exec(line) || [""])[0]; if (/:\s*$/.test(line)) ind += "    ";
+    e.preventDefault(); insert(ta, "\n" + ind);
+  }
+});
+
+/* ---------- Coding keys for phones ---------- */
+const KB = $("#kb"), coarse = matchMedia("(pointer:coarse)").matches; let kbT = null;
+KB.innerHTML = [["tab", "Tab"], ["(", "("], [")", ")"], [":", ":"], ['"', '"'], ["'", "'"], ["[", "["], ["]", "]"], ["=", "="], ["_", "_"], ["{", "{"], ["}", "}"], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"], ["<", "<"], [">", ">"], ["#", "#"], [".", "."], [",", ","]].map(([k, t]) => `<button type="button" data-k="${esc(k)}">${esc(t)}</button>`).join("");
+function placeKB() { const vv = window.visualViewport; if (vv) KB.style.bottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + "px"; }
+document.addEventListener("focusin", e => {
+  if (!e.target.matches || !e.target.matches("textarea.code")) return;
+  kbT = e.target; if (!(e.target.id === "gin" && curLv && curLv.kind === "sh")) Py.boot().catch(() => {});
+  if (coarse) { KB.classList.add("on"); document.body.classList.add("typing"); placeKB(); }
+});
+document.addEventListener("focusout", e => {
+  if (!e.target.matches || !e.target.matches("textarea.code")) return;
+  setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches("textarea.code")) { KB.classList.remove("on"); document.body.classList.remove("typing"); } }, 200);
+});
+KB.addEventListener("pointerdown", e => e.preventDefault());
+KB.addEventListener("click", e => { const b = e.target.closest("button"); if (b && kbT) { insert(kbT, b.dataset.k === "tab" ? "    " : b.dataset.k); kbT.focus(); } });
+window.visualViewport && (visualViewport.addEventListener("resize", placeKB), visualViewport.addEventListener("scroll", placeKB));
+
+/* ---------- Cloud: db (progress + updates), user, sample ---------- */
+let STATIC_UPD = false;
+async function loadStaticUpd() {
+  STATIC_UPD = true;
+  try {
+    const r = await fetch("updates.json"); if (!r.ok) throw new Error(r.status);
+    const u = await r.json();
+    if (u && typeof u === "object") { UPD = u; updState = "ok"; rebuild(); paintProgress(); paintSide(); if (view === "home" || view === "upd") route(); return; }
+  } catch {}
+  updState = "none"; if (view === "upd") viewUpd();
+}
+async function initCloud() {
+  const cl = window.claude;
+  if (!cl || typeof cl.use !== "function") { loadStaticUpd(); return; }
+  cl.use("sample").then(s => {
+    SAMPLE = s || null; const off = $("#tutor-off");
+    if (SAMPLE && off) { off.outerHTML = tutorHTML(view === "lesson" ? "lesson" : "play"); bindTutor($("#view"), view === "lesson" ? { lesson: BYID[curLesson] } : {}); }
+  }).catch(() => {});
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([cl.use("db"), cl.use("user")]); } catch {}
+  if (!db) { loadStaticUpd(); return; }
+  const timer = setTimeout(() => { if (!UPD) { updState = "slow"; if (view === "upd") viewUpd(); } }, 10000);
+  db.doc("content/updates").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    UPD = snap.exists ? snap.data() : null; updState = snap.exists ? "ok" : "empty";
+    rebuild(); paintProgress(); paintSide();
+    if (view === "home" || view === "upd") route();
+  }, () => { clearTimeout(timer); updState = "empty"; if (view === "upd") viewUpd(); });
+  if (user) {
+    let uid = null; try { uid = await user.id(); } catch {}
+    if (uid) {
+      dbref = db.doc("data/users/" + uid + "/progress");
+      try { const s = await dbref.get(); if (s.exists) merge(s.data()); else push(); } catch { dbref = null; }
+      if (view === "home") viewHome();
+    }
+  }
+}
+
+/* ---------- Start ---------- */
+(async () => {
+  try {
+    const r = await fetch("lessons.json"); if (!r.ok) throw new Error(r.status);
+    DATA = await r.json();
+  } catch (e) {
+    $("#view").innerHTML = `<div class="col hero"><h1>Lập trình từ nền móng</h1><p>Chưa tải được giáo trình. Hãy kiểm tra kết nối mạng rồi tải lại trang.</p></div>`;
+    return;
+  }
+  rebuild(); route(); initCloud();
+})();
+}
+</script>
+</body>
+</html>
